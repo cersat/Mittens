@@ -1,0 +1,5 @@
+mittens
+mittens.exe
+*.o
+*.log
+__pycache__/

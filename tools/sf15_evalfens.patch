@@ -1,0 +1,51 @@
+diff --git a/src/uci.cpp b/src/uci.cpp
+index 7b30cc0..4d51739 100644
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -20,6 +20,7 @@
+ #include <cmath>
+ #include <iostream>
+ #include <sstream>
++#include <fstream>
+ #include <string>
+ 
+ #include "evaluate.h"
+@@ -81,6 +82,30 @@ namespace {
+   // trace_eval() prints the evaluation for the current position, consistent with the UCI
+   // options set so far.
+ 
++
++  // Mittens: batch static eval of FENs (file in -> file out), score in cp from side to move
++  void eval_fens(std::istringstream& is) {
++    std::string in, out, line;
++    is >> in >> out;
++    std::ifstream fi(in);
++    std::ofstream fo(out);
++    StateInfo st;
++    Position p;
++    long n = 0;
++    while (std::getline(fi, line)) {
++      if (line.empty()) continue;
++      size_t bar = line.find('|');
++      std::string fen = bar == std::string::npos ? line : line.substr(0, bar);
++      p.set(fen, false, &st, Threads.main());
++      if (p.checkers()) continue;
++      Value v = Eval::evaluate(p);
++      int cp = int(v) * 100 / int(PawnValueEg);
++      fo << line << " | " << cp << "\n";
++      n++;
++    }
++    sync_cout << "evalfens done " << n << sync_endl;
++  }
++
+   void trace_eval(Position& pos) {
+ 
+     StateListPtr states(new std::deque<StateInfo>(1));
+@@ -276,6 +301,7 @@ void UCI::loop(int argc, char* argv[]) {
+       else if (token == "bench")    bench(pos, is, states);
+       else if (token == "d")        sync_cout << pos << sync_endl;
+       else if (token == "eval")     trace_eval(pos);
++      else if (token == "evalfens") eval_fens(is);
+       else if (token == "compiler") sync_cout << compiler_info() << sync_endl;
+       else if (token == "export_net")
+       {
