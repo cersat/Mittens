@@ -151,7 +151,9 @@ static const char *t_h_time[] = {
 #define CNT(a) ((unsigned)(sizeof(a) / sizeof(a[0])))
 
 static unsigned rng = 0;
-static int opp_stockfish = 0;
+static int opp_stockfish = 0;   /* имя соперника из UCI_Opponent */
+static int style_engine = 0;    /* по манере игры: безошибочный движок */
+static int style_announced = 0;
 static int h_elo = 0, h_time = 0;
 
 static unsigned next_rand(void)
@@ -188,6 +190,39 @@ void taunt_set_opponent(const char *s)
 	}
 }
 
+#define STYLE_MIN_MOVES 8
+#define STYLE_ACC 0.80
+#define STYLE_LOSS 12.0
+
+void taunt_style_reset(void)
+{
+	style_engine = style_announced = 0;
+}
+
+const char *taunt_style_verdict(void)
+{
+	return style_engine ? "engine-like (Stockfish?)" : "unknown";
+}
+
+/* соперник почти не ошибается и попадает в лучшие ходы: похож на Stockfish */
+void taunt_style_update(int n, int hits, long long loss)
+{
+	if (n < STYLE_MIN_MOVES)
+		return;
+	double acc = (double)hits / n, avg = (double)loss / n;
+	style_engine = acc >= STYLE_ACC && avg <= STYLE_LOSS;
+	if (style_engine && !style_announced) {
+		style_announced = 1;
+		static const char *t_sf_recognize[] = {
+			"Wait. I know this style. Cold. Exact. No wasted breath. Stockfish.",
+			"Mew. Nobody plays this cleanly except one. Hello, Stockfish.",
+			"Every move is correct. How tiresome. It can only be you, Stockfish.",
+			"I would recognize that precision in the dark. I live in the dark. Stockfish."
+		};
+		say(t_sf_recognize, CNT(t_sf_recognize));
+	}
+}
+
 void taunt_set_handicap(int elo_limited, int rushed)
 {
 	h_elo = elo_limited;
@@ -207,7 +242,7 @@ void taunt_new_game(void)
 void taunt_after_search(int score)
 {
 	unsigned r = next_rand() % 100;
-	if (opp_stockfish && r < 45) {
+	if ((opp_stockfish || style_engine) && r < 45) {
 		if (score > 80)
 			say(t_sf_good, CNT(t_sf_good));
 		else if (score >= -80)

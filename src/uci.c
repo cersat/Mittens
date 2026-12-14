@@ -127,8 +127,12 @@ static void poll_input(void)
 	}
 }
 
+static char last_pos[8192];
+
 static void cmd_position(char *line)
 {
+	strncpy(last_pos, line, sizeof(last_pos) - 1);
+	last_pos[sizeof(last_pos) - 1] = 0;
 	char *p = line + 8;
 	while (*p == ' ')
 		p++;
@@ -166,7 +170,7 @@ static long long param(const char *line, const char *name, long long def)
 	return atoll(p + strlen(name));
 }
 
-static void cmd_go(char *line)
+static void cmd_go_inner(char *line)
 {
 	memset(&limits, 0, sizeof(limits));
 	limits.depth = (int)param(line, " depth ", 0);
@@ -225,6 +229,82 @@ static void cmd_go(char *line)
 		printf("bestmove 0000\n");
 	}
 	fflush(stdout);
+}
+
+/* Стиль соперника: разбираем его последний ход своим поиском и копим точность. */
+#define STYLE_DEPTH 7
+static int st_n = 0, st_hits = 0;
+static long long st_loss = 0;
+
+static void style_reset(void)
+{
+	st_n = st_hits = 0;
+	st_loss = 0;
+}
+
+static void style_analyze(void)
+{
+	if (!taunts_enabled || !last_pos[0])
+		return;
+	char full[sizeof(last_pos)], cut[sizeof(last_pos)];
+	strcpy(full, last_pos);
+	char *end = full + strlen(full);
+	while (end > full && (end[-1] == '\n' || end[-1] == '\r' || end[-1] == ' '))
+		end--;
+	*end = 0;
+	char *mv = strstr(full, " moves");
+	if (!mv)
+		return;
+	char *last = end;
+	while (last > mv + 6 && last[-1] != ' ')
+		last--;
+	if (last <= mv + 6)
+		return;
+	int plies = 0;
+	for (char *c = mv + 6; c < end; c++)
+		if (*c != ' ' && (c[-1] == ' '))
+			plies++;
+	if (plies < 8)
+		return;
+	strcpy(cut, full);
+	cut[last - full] = 0;
+	cmd_position(cut);
+	Move played = parse_move(last);
+	Move ml[256];
+	int sc[256];
+	/* разбор идёт, пока думает соперник: читать stdin нельзя, иначе проглотим его position и go */
+	void (*saved_poll)(void) = search_poll;
+	search_poll = NULL;
+	int n = played ? search_root_scores(ml, sc, 256, STYLE_DEPTH) : 0;
+	search_poll = saved_poll;
+	if (n > 1) {
+		int best = -INF, ps = -INF;
+		for (int i = 0; i < n; i++) {
+			if (sc[i] > best)
+				best = sc[i];
+			if (ml[i] == played)
+				ps = sc[i];
+		}
+		if (ps > -INF && best < 500 && best > -500) {
+			int loss = best - ps;
+			st_n++;
+			if (loss <= 10)
+				st_hits++;
+			st_loss += loss > 150 ? 150 : loss;
+			taunt_style_update(st_n, st_hits, st_loss);
+		}
+	}
+	strcpy(cut, full);
+	cmd_position(cut);
+	strncpy(last_pos, full, sizeof(last_pos) - 1);
+}
+
+static void cmd_go(char *line)
+{
+	cmd_go_inner(line);
+	fflush(stdout);
+	if (!strstr(line, "infinite") && !limits.depth && !limits.nodes)
+		style_analyze();
 }
 
 static void cmd_setoption(char *line)
@@ -329,10 +409,12 @@ void uci_loop(void)
 	while (!quit_requested && fgets(line, sizeof(line), stdin)) {
 		if (!strncmp(line, "ucinewgame", 10)) {
 			search_clear();
+			style_reset();
+			taunt_style_reset();
 			taunt_set_handicap(limit_strength && uci_elo < 3190, 0);
 			taunt_new_game();
 		} else if (!strncmp(line, "uci", 3)) {
-			printf("id name Mittens 2.2.7\n");
+			printf("id name Mittens 2.2.8\n");
 			printf("id author cersat\n");
 			printf("option name Hash type spin default 64 min 1 max 65536\n");
 			printf("option name Threads type spin default 1 min 1 max %d\n", MAX_THREADS);
@@ -363,6 +445,9 @@ void uci_loop(void)
 			printf("perft %d: %lld (%lld ms)\n", d, n, now_ms() - t0);
 		} else if (!strncmp(line, "bench", 5)) {
 			{ int d = atoi(line + 5); cmd_bench(d > 0 ? d : 12); }
+		} else if (!strncmp(line, "style", 5)) {
+			printf("style: n=%d hits=%d accuracy=%.0f%% avg_loss=%.1f cp verdict=%s\n", st_n, st_hits,
+			       st_n ? 100.0 * st_hits / st_n : 0.0, st_n ? (double)st_loss / st_n : 0.0, taunt_style_verdict());
 		} else if (!strncmp(line, "eval", 4)) {
 			printf("eval: %d cp (side to move, %s)\n", evaluate(), nnue_active() ? "nnue" : "hce");
 		} else if (!strncmp(line, "datagen", 7)) {
