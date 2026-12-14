@@ -12,6 +12,16 @@ Windows (MinGW):
 
 	make EXE=mittens.exe
 
+Книга дебютов и таблицы Syzygy скачиваются тем же make (нужен curl):
+
+	make book
+
+	make syzygy
+
+	make full
+
+`book` кладёт `book.bin` рядом с движком, `syzygy` скачивает таблицы на 3-5 фигур (около 940 МБ) в папку `syzygy`, уже скачанные файлы пропускает, `full` делает всё сразу: движок, книгу и таблицы. Сервер `server.js` находит их сам.
+
 Без make:
 
 	gcc -O3 -march=native -flto -std=gnu11 -pthread -o mittens src/*.c -lm

@@ -3,3 +3,5 @@ mittens.exe
 *.o
 *.log
 __pycache__/
+book.bin
+syzygy/
