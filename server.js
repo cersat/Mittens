@@ -172,7 +172,7 @@ body { min-height: 100vh; display: flex; justify-content: center; padding: 16px;
 .who { display: flex; align-items: center; justify-content: space-between; padding: 6px 4px; color: var(--dim); font-size: 14px; }
 .who b { color: var(--text); font-weight: 600; }
 .mittens { display: flex; gap: 12px; align-items: stretch; }
-.avatar { width: 92px; flex: none; }
+.avatar { width: 112px; flex: none; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.5)); }
 .bubble { position: relative; flex: 1; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 15px; line-height: 1.4; min-height: 70px; display: flex; align-items: center; }
 .bubble::before { content: ""; position: absolute; left: -8px; top: 24px; width: 14px; height: 14px; background: var(--panel2); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg); }
 #status { font-size: 14px; color: var(--dim); margin-top: 8px; min-height: 20px; }
@@ -215,23 +215,33 @@ h1 { font-size: 18px; margin: 0 0 8px; }
 		<div class="card">
 			<div class="mittens">
 				<svg class="avatar" id="avatar" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-					<polygon points="14,40 18,8 42,24" fill="#d9731e"/>
-					<polygon points="86,40 82,8 58,24" fill="#d9731e"/>
-					<polygon points="20,34 22,17 35,26" fill="#f6b79c"/>
-					<polygon points="80,34 78,17 65,26" fill="#f6b79c"/>
-					<ellipse cx="50" cy="58" rx="38" ry="34" fill="#f0902f"/>
-					<path d="M30 40 L36 52 M50 32 L50 46 M70 40 L64 52" stroke="#b8561a" stroke-width="3" stroke-linecap="round"/>
-					<ellipse cx="34" cy="56" rx="12" ry="13" fill="#9bd35f"/>
-					<ellipse cx="66" cy="56" rx="12" ry="13" fill="#9bd35f"/>
-					<ellipse id="pupL" cx="34" cy="57" rx="7" ry="9" fill="#111"/>
-					<ellipse id="pupR" cx="66" cy="57" rx="7" ry="9" fill="#111"/>
-					<circle cx="30" cy="52" r="3" fill="#fff"/><circle cx="62" cy="52" r="3" fill="#fff"/>
-					<circle cx="37" cy="61" r="1.4" fill="#fff"/><circle cx="69" cy="61" r="1.4" fill="#fff"/>
-					<g class="mood-lid"><rect x="20" y="42" width="28" height="12" fill="#f0902f"/><rect x="52" y="42" width="28" height="12" fill="#f0902f"/><path d="M22 54 H46 M54 54 H78" stroke="#7a3a0e" stroke-width="2"/></g>
-					<g class="brow"><path d="M24 44 L44 50" stroke="#333" stroke-width="3.5" stroke-linecap="round"/><path d="M76 44 L56 50" stroke="#333" stroke-width="3.5" stroke-linecap="round"/></g>
-					<polygon points="46,68 54,68 50,73" fill="#ee8e8e"/>
-					<path id="mouth" d="M50 73 Q44 80 38 76 M50 73 Q56 80 62 76" stroke="#2a2a2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-					<path d="M8 64 L28 66 M8 72 L28 70 M92 64 L72 66 M92 72 L72 70" stroke="#fbeedd" stroke-width="1.6" stroke-linecap="round"/>
+					<defs>
+						<radialGradient id="fur" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#ffb04d"/><stop offset="0.65" stop-color="#f0902f"/><stop offset="1" stop-color="#cf6d1c"/></radialGradient>
+						<radialGradient id="iris" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#d9f59a"/><stop offset="0.7" stop-color="#8fcb4f"/><stop offset="1" stop-color="#4d8f2c"/></radialGradient>
+						<radialGradient id="muz" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3df"/><stop offset="1" stop-color="#ffe0b8"/></radialGradient>
+					</defs>
+					<path d="M12 62 C8 50 10 40 13 32 L14 9 Q15.5 0.5 21 3 L42 22 Q50 19 58 22 L79 3 Q84.5 0.5 86 9 L87 32 C90 40 92 50 88 62 Q94 68 86 74 Q84 84 72 87 Q50 96 28 87 Q16 84 14 74 Q6 68 12 62 Z" fill="url(#fur)" stroke="#c0601a" stroke-width="1" stroke-linejoin="round"/>
+					<path d="M19 31 L19.5 12 Q20 8 23.5 10.5 L36 24 Q27 24 19 31 Z" fill="#f7b8a0"/>
+					<path d="M81 31 L80.5 12 Q80 8 76.5 10.5 L64 24 Q73 24 81 31 Z" fill="#f7b8a0"/>
+					<path d="M22 28 Q21.5 20 23 14 M26 26 Q26.5 21 28.5 19 M78 28 Q78.5 20 77 14 M74 26 Q73.5 21 71.5 19" stroke="#fff3df" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+					<path d="M19 31 Q28 22 42 22 M81 31 Q72 22 58 22" stroke="#cf6d1c" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.7"/>
+					<path d="M50 30 L50 44 M40 32 L43 43 M60 32 L57 43" stroke="#b8561a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+					<path d="M13 56 L22 58 M12 63 L21 63 M87 56 L78 58 M88 63 L79 63" stroke="#b8561a" stroke-width="2.2" stroke-linecap="round"/>
+					<ellipse cx="50" cy="72" rx="15" ry="11" fill="url(#muz)"/>
+					<ellipse cx="34" cy="56" rx="13" ry="14" fill="#1b1b1b"/>
+					<ellipse cx="66" cy="56" rx="13" ry="14" fill="#1b1b1b"/>
+					<ellipse cx="34" cy="56" rx="11.5" ry="12.5" fill="url(#iris)"/>
+					<ellipse cx="66" cy="56" rx="11.5" ry="12.5" fill="url(#iris)"/>
+					<ellipse id="pupL" cx="34" cy="57" rx="7" ry="9" fill="#101010"/>
+					<ellipse id="pupR" cx="66" cy="57" rx="7" ry="9" fill="#101010"/>
+					<circle cx="29.5" cy="51.5" r="3.4" fill="#fff"/><circle cx="61.5" cy="51.5" r="3.4" fill="#fff"/>
+					<circle cx="38" cy="62" r="1.6" fill="#fff" opacity="0.9"/><circle cx="70" cy="62" r="1.6" fill="#fff" opacity="0.9"/>
+					<g class="mood-lid"><path d="M19 56 Q19 40 34 41 Q49 40 49 56 L49 53 Q34 50 19 53 Z" fill="#e0801f"/><path d="M51 56 Q51 40 66 41 Q81 40 81 56 L81 53 Q66 50 51 53 Z" fill="#e0801f"/><path d="M20 53 Q34 50 48 53 M52 53 Q66 50 80 53" stroke="#5a2a08" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+					<g class="brow"><path d="M22 44 L46 51" stroke="#5a2a08" stroke-width="4" stroke-linecap="round"/><path d="M78 44 L54 51" stroke="#5a2a08" stroke-width="4" stroke-linecap="round"/></g>
+					<path d="M46 67 Q50 65 54 67 Q53 71 50 73 Q47 71 46 67 Z" fill="#e8808a"/>
+					<path d="M50 73 L50 75" stroke="#3a1a1a" stroke-width="1.6" stroke-linecap="round"/>
+					<path id="mouth" d="M50 75 Q45 80 40 76 M50 75 Q55 80 60 76" stroke="#3a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+					<path d="M2 62 Q14 62 27 67 M3 72 Q15 70 27 71 M98 62 Q86 62 73 67 M97 72 Q85 70 73 71" stroke="#fff6e8" stroke-width="1.3" stroke-linecap="round" fill="none"/>
 				</svg>
 				<div class="bubble" id="bubble">Meow! Pick a side and press New game. I like chess. Hehehe.</div>
 			</div>
@@ -912,7 +922,7 @@ function setMood(m) {
 	var av = el("avatar");
 	av.setAttribute("class", "avatar " + m);
 	var mouth = el("mouth");
-	mouth.setAttribute("d", m === "angry" ? "M50 74 Q44 71 38 77 M50 74 Q56 71 62 77" : m === "smug" ? "M50 73 Q44 82 36 76 M50 73 Q56 82 64 76" : "M50 73 Q45 80 40 76 M50 73 Q55 80 60 76");
+	mouth.setAttribute("d", m === "angry" ? "M50 75 Q44 72 38 78 M50 75 Q56 72 62 78" : m === "smug" ? "M50 75 Q44 83 36 77 M50 75 Q56 83 64 77" : "M50 75 Q45 80 40 76 M50 75 Q55 80 60 76");
 	var rx = m === "angry" ? 1.8 : m === "smug" ? 5 : 7;
 	var ry = m === "angry" ? 11 : 9;
 	["pupL", "pupR"].forEach(function (id) { el(id).setAttribute("rx", rx); el(id).setAttribute("ry", ry); });

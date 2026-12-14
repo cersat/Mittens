@@ -414,7 +414,7 @@ void uci_loop(void)
 			taunt_set_handicap(limit_strength && uci_elo < 3190, 0);
 			taunt_new_game();
 		} else if (!strncmp(line, "uci", 3)) {
-			printf("id name Mittens 2.2.8\n");
+			printf("id name Mittens 2.2.9\n");
 			printf("id author cersat\n");
 			printf("option name Hash type spin default 64 min 1 max 65536\n");
 			printf("option name Threads type spin default 1 min 1 max %d\n", MAX_THREADS);
