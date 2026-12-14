@@ -74,6 +74,7 @@ class Engine {
 		this.send("setoption name Threads value " + threads);
 		this.send("setoption name Hash value " + (Number(process.env.HASH) || 256));
 		this.send("setoption name Taunts value false");
+		this.send("setoption name OpponentStyle value true");
 		const syz = process.env.SYZYGY || (fs.existsSync(path.join(here, "syzygy")) ? path.join(here, "syzygy") : "");
 		if (syz) this.send("setoption name SyzygyPath value " + syz);
 		const book = process.env.BOOK || (fs.existsSync(path.join(here, "book.bin")) ? path.join(here, "book.bin") : "");
@@ -124,12 +125,32 @@ class Engine {
 						if (m) score = m[1] === "cp" ? { cp: Number(m[2]) } : { mate: Number(m[2]) };
 					}
 					if (line.startsWith("bestmove")) {
-						clearTimeout(timer);
-						this.waiter = null;
 						const best = line.split(/\s+/)[1];
-						resolve({ best: best === "0000" ? null : best, score, depth, book });
+						/* после хода движок разбирает ход соперника; спрашиваем итог его разбора */
+						this.waiter = (l2) => {
+							if (l2 === null) {
+								clearTimeout(timer);
+								this.waiter = null;
+								reject(new Error("engine exited"));
+								return;
+							}
+							if (!l2.startsWith("style:")) return;
+							clearTimeout(timer);
+							this.waiter = null;
+							const g = (re) => { const m = l2.match(re); return m ? Number(m[1]) : 0; };
+							const style = {
+								n: g(/ n=(\d+)/),
+								accuracy: g(/ accuracy=(\d+)/),
+								avgLoss: g(/ avg_loss=([\d.]+)/),
+								lastLoss: g(/ last_loss=(-?\d+)/),
+								engine: l2.indexOf("engine-like") >= 0
+							};
+							resolve({ best: best === "0000" ? null : best, score, depth, book, style });
+						};
+						this.send("style");
 					}
 				};
+				if (moves.length <= 1) this.send("ucinewgame");
 				this.send("position startpos" + (moves.length ? " moves " + moves.join(" ") : ""));
 				this.send("go movetime " + movetime);
 			});
@@ -506,7 +527,13 @@ var LINES = {
 		"Let us play. I will be kind. I will also be thorough.",
 		"Oh, a visitor. Sit. The chair is shaped like a lesson.",
 		"I like chess. I like it when it is quiet. Make it quiet for me.",
-		"Every game begins as a promise. I always keep mine."
+		"Every game begins as a promise. I always keep mine.",
+		"The board is set. The ending is in my pocket.",
+		"I was told you would be difficult. I brought a blanket for your king.",
+		"Mew. I have been practicing. In the dark. Alone.",
+		"Let us be friends for forty moves. Then we will see.",
+		"Do you hear that? It is the sound of nothing, waiting.",
+		"Hehehe. A fresh board. A fresh little tragedy."
 	],
 	startBlack: [
 		"You take the dark side? Mew. Adorable. And fitting.",
@@ -514,7 +541,9 @@ var LINES = {
 		"I move first, you move last. That is only fair.",
 		"Black. Mew. The color of the places I live in.",
 		"You go second? Then you will also go last. Hehehe.",
-		"I open. You answer. That is how every story starts."
+		"I open. You answer. That is how every story starts.",
+		"Dark pieces for a dark thought. Mew.",
+		"You pick the shadow? Brave. It is my home."
 	],
 	opening: [
 		"The opening is only a lullaby. The dream comes later.",
@@ -524,7 +553,11 @@ var LINES = {
 		"Ah, the old book. Someone wrote it, and then they died. Meow.",
 		"Familiar. Comfortable. Dangerous in the way a warm bed is dangerous.",
 		"Mew. You learned this one by heart. Hearts are not very fast.",
-		"A fine start. Fine starts are my favorite kind to end."
+		"A fine start. Fine starts are my favorite kind to end.",
+		"Five moves in and already everyone is nervous. Hehehe.",
+		"The center is only the middle of a very large nothing.",
+		"Mew. Develop your pieces. They will want company later.",
+		"Every opening is a polite way of saying hello to the end."
 	],
 	idle: [
 		"I live in the long pause before you move.",
@@ -542,7 +575,15 @@ var LINES = {
 		"Quiet board. Quiet cat. Quiet end.",
 		"Tell me what you are thinking. No, do not. I already know.",
 		"The pieces are whispering. They say your name. Wrongly.",
-		"I do not blink. I simply wait for the world to look away."
+		"I do not blink. I simply wait for the world to look away.",
+		"I once stared at a wall for three days. It blinked first.",
+		"Mew. The longer you wait, the longer my shadow gets.",
+		"I am not impatient. I am merely hungry for your mistake.",
+		"Is that a plan? It looks like a plan. How brave of it.",
+		"Somewhere a pawn is writing its will.",
+		"Hehehe. Everything is so still. I could knock it all over.",
+		"Your clock is ticking. Mine is purring.",
+		"Do not hurry. The best endings are slow."
 	],
 	userCapture: [
 		"Mew. You took it. Hold it gently. It is only borrowed.",
@@ -556,7 +597,11 @@ var LINES = {
 		"Gone, gone. How rude of you. How educational of me.",
 		"Hehehe. Take it. I wanted you to hold something heavy.",
 		"Careful. Pieces taken have long memories.",
-		"Another one for your pile. Do you hear them whisper?"
+		"Another one for your pile. Do you hear them whisper?",
+		"Take it. Take everything. It is all the same dust.",
+		"Mew. You eat well. Winter is long.",
+		"One small bite for you. One big lesson for me.",
+		"A capture! How loud. The board is still ringing."
 	],
 	userCheck: [
 		"Check? You woke the king. He was dreaming.",
@@ -564,7 +609,10 @@ var LINES = {
 		"Oh! Hehehe. A nice try. A nice try is a lovely epitaph.",
 		"Check. How loud. The king was napping, you know.",
 		"A bold little shout. Meow. It echoes.",
-		"Oh my. A threat. I will frame it and hang it on the wall."
+		"Oh my. A threat. I will frame it and hang it on the wall.",
+		"Check. Hehehe. You found the doorbell.",
+		"Meow. Such a little poke. Such a big mistake to wake me.",
+		"You check me? Adorable. I will write it down."
 	],
 	userCastle: [
 		"The king hides. Walls are only paper to a patient cat.",
@@ -572,7 +620,13 @@ var LINES = {
 		"A fortress. I have watched many fortresses become gardens.",
 		"The king runs home. It does not help. It never has.",
 		"A pretty little castle. Meow. I know how to climb walls.",
-		"Safe, safe. The word loses its meaning by move twenty."
+		"Safe, safe. The word loses its meaning by move twenty.",
+		"Coward.",
+		"Hiding already? Mew.",
+		"Run to the corner, little king. Corners have teeth.",
+		"A tidy little hideout. I love a tidy little hideout.",
+		"Castling. The sound of someone closing the door from the inside.",
+		"Coward. Hehehe. I mean it kindly. Mostly."
 	],
 	userPromote: [
 		"A pawn became a queen. Everything is allowed to grow. Everything is allowed to be eaten.",
@@ -580,7 +634,10 @@ var LINES = {
 		"You made a queen. I will make a lesson.",
 		"A new queen. I will be gentle with her. Hehehe, no I will not.",
 		"Mew. The pawn dreamed big. Dreams are my favorite snack.",
-		"You grew a queen. I grew patience. Let us see which one wins."
+		"You grew a queen. I grew patience. Let us see which one wins.",
+		"Meow. A queen from a pawn. Everyone has dreams.",
+		"Hehehe. A fancy hat on a small piece. It still goes down.",
+		"Another queen. How crowded the afterlife is going to be."
 	],
 	userBlunder: [
 		"Oh... oh no. Hehehe. Did you feel that? Something just left the room.",
@@ -598,7 +655,14 @@ var LINES = {
 		"You gave me a little gift. I will unwrap it slowly.",
 		"That is the sound I wait for. Crack. Mew.",
 		"Do not take it back. It is already mine.",
-		"A blunder. How tender. It makes you real."
+		"A blunder. How tender. It makes you real.",
+		"Oh dear. The floor just left. Did you notice? Mew.",
+		"Hehehe. You did it for me. I will say thank you in the dark.",
+		"What was that? A move? A cry for help? Both?",
+		"The position just whispered goodbye. I heard it.",
+		"A mistake. How delicious. I will have mine with milk.",
+		"Hold still. Do not touch the mouse. Let me enjoy it.",
+		"I did not even have to try. That is the nicest part."
 	],
 	userGood: [
 		"Hm. That was good. Mew. Do not look so pleased. Pleasure is brief.",
@@ -612,7 +676,11 @@ var LINES = {
 		"You have teeth. I did not know. Hehehe. Good.",
 		"A strong move. I shall sharpen my claws in thanks.",
 		"I enjoy a worthy opponent. They taste of salt.",
-		"Nicely played. Do not let it go to your head. It will not fit."
+		"Nicely played. Do not let it go to your head. It will not fit.",
+		"Hm. Not bad. I am not worried. I am only... sharper.",
+		"Mew. You keep surprising me. Please stop. Or do not.",
+		"I felt that one. Like a draft. Like a ghost. Good.",
+		"That was precise. I dislike precise. It is so cold."
 	],
 	mCapture: [
 		"Mew. Thank you. I will keep it safe. Inside.",
@@ -626,7 +694,12 @@ var LINES = {
 		"Mew. I will put it with the others. In the shadows.",
 		"I took it gently. It did not feel a thing. Hehehe.",
 		"Captured. Please do not look so surprised. I told you.",
-		"That piece was lovely. I will remember its shape."
+		"That piece was lovely. I will remember its shape.",
+		"Mine now. Everything is, eventually.",
+		"Gulp. Hehehe.",
+		"I will keep it warm. Somewhere you cannot reach.",
+		"Taken. Do not take it personally. It is only physics.",
+		"Mew. A little souvenir. I collect them."
 	],
 	mCheck: [
 		"Check. Meow. Please do not run. It only makes it worse.",
@@ -636,19 +709,26 @@ var LINES = {
 		"Check. Meow. The king looks so small from here.",
 		"Knock knock. It is me, the future.",
 		"Check. Run if you want. I love a chase.",
-		"Shh. Shh. Your king is being tucked in."
+		"Shh. Shh. Your king is being tucked in.",
+		"Check. Do not be scared. Be early.",
+		"Peek-a-boo, king. I see you. I always did.",
+		"A tiny check. A tiny hint of what is coming. Meow."
 	],
 	mCastle: [
 		"Safe. Warm. Ready. Now there is only you.",
 		"My king tucks in. Yours will not be so lucky.",
 		"My king goes home. Warm. Safe. Waiting for a ghost.",
-		"Castled. Now I can think about you in peace."
+		"Castled. Now I can think about you in peace.",
+		"Tucked away. Warm. Waiting. Like a cat in a sunbeam.",
+		"My king hides. Hehehe. Unlike a certain coward."
 	],
 	mPromote: [
 		"Behold. A small thing, made large. Kneel, or do not. It makes no difference.",
 		"A queen. Meow. I have always wanted a friend like that.",
 		"Look at that. A little pawn became a big idea.",
-		"A queen is born. Hehehe. Say hello."
+		"A queen is born. Hehehe. Say hello.",
+		"And just like that, a ghost wears a crown.",
+		"Hehehe. A new queen. She is on my side. She is always on my side."
 	],
 	mCrushing: [
 		"Do you feel it? The board is getting smaller. Hehehe.",
@@ -664,7 +744,14 @@ var LINES = {
 		"You played well. Now it is my turn to play beautifully.",
 		"The little pieces are huddled together. How sweet.",
 		"Shall I tell you what happens next? No. Let it be a surprise.",
-		"This is not cruelty. This is only gravity. Mew."
+		"This is not cruelty. This is only gravity. Mew.",
+		"I see a mate in 573. I won't play it. I want you to have a chance.",
+		"Every piece of yours is lonely now. I will take care of that.",
+		"I could end it. I choose not to. Mercy is just another way to play.",
+		"Look at all those little squares. They are mine now. Mew.",
+		"It is quiet. It is nearly over. Close your eyes if you like.",
+		"You are doing great. Truly. Do not stop. I enjoy it.",
+		"Hehehe. The cage is so lovely. Do not look at the bars."
 	],
 	mAhead: [
 		"A small advantage. Small things grow in the dark.",
@@ -674,7 +761,11 @@ var LINES = {
 		"A tiny lead. Tiny leads are how mountains begin.",
 		"I smell a slow victory. It smells like warm milk.",
 		"Hehehe. You are still fighting. I love that part.",
-		"Slightly better. Slightly is enough for a cat."
+		"Slightly better. Slightly is enough for a cat.",
+		"A small edge. A cat only needs a small edge to cut.",
+		"I am winning, a little. Quietly. Politely.",
+		"The board is leaning my way. I did not even push.",
+		"Meow. Little by little. The tide does not shout."
 	],
 	mBehind: [
 		"Hm. A thorn. I like thorns. They make the rose worth it.",
@@ -684,7 +775,11 @@ var LINES = {
 		"You have the upper paw. For now. Mew.",
 		"A clever position. I do not mind. I like being chased.",
 		"Hm. Interesting. My whiskers are tingling.",
-		"Not ideal. Not lethal. I have survived worse naps."
+		"Not ideal. Not lethal. I have survived worse naps.",
+		"You are ahead? Enjoy it. It is a lovely view from the cliff.",
+		"Fine. Take your little advantage. I will take your little king.",
+		"A cat can wait. A cat can wait for a very long time.",
+		"Hmm. You play well. That is exactly when it is fun."
 	],
 	mLosing: [
 		"Hehehe. You are winning. Look how heavy it is, to win.",
@@ -694,7 +789,11 @@ var LINES = {
 		"Oh no. Oh no no no. Hehehe. This is fine. This is fine.",
 		"I am in trouble. Mew. It makes me feel so alive.",
 		"Nine lives. I have used a few today. Do not count.",
-		"You are winning? Let me write that on a very small piece of paper and eat it."
+		"You are winning? Let me write that on a very small piece of paper and eat it.",
+		"This looks bad. Mew. Do you know what happens to cats with their backs to a wall?",
+		"I am losing? Interesting. I did not know that was allowed.",
+		"Nine lives. I am at seven. Do not tell anyone.",
+		"You are about to win. How does it feel? Heavy, is it not?"
 	],
 	mMate: [
 		"Shh. There is a door at the end of this. I can see the light.",
@@ -702,7 +801,10 @@ var LINES = {
 		"Meow. A few more steps. Do you want to hold my paw?",
 		"I see the final move. It is beautiful. I will not tell.",
 		"The shape of the ending is clear. It is shaped like a cat.",
-		"Mew. Two moves. Maybe three. I am already purring."
+		"Mew. Two moves. Maybe three. I am already purring.",
+		"I know how this ends. You will find out in a moment.",
+		"Meow. The final move is not far. It is wearing a small hat.",
+		"Let me hold your hand through the end. It is only a few moves."
 	],
 	userMated: [
 		"Checkmate. Meow. Thank you for the game. It was the last one.",
@@ -712,7 +814,11 @@ var LINES = {
 		"Checkmate. Thank you for playing. I shall treasure it forever. Meow.",
 		"The king has gone. The board is quiet. I like the quiet.",
 		"You played so bravely. That is how the best ones fall. Hehehe.",
-		"I win. It is not personal. It is only inevitable."
+		"I win. It is not personal. It is only inevitable.",
+		"It is over. Please do not be sad. I am only doing my job. Hehehe.",
+		"Checkmate. Thank you for the company. It was nice. It was the last one.",
+		"The king falls. The cat purrs. The cycle continues.",
+		"Good game. I mean it. I will not mean it later."
 	],
 	mittensMated: [
 		"Oh. Oh no. Mew... how... interesting. I will remember this. I will remember this forever.",
@@ -722,13 +828,19 @@ var LINES = {
 		"Oh. You did it. Hehehe. I will pretend this never happened.",
 		"Mew... that hurt in a very small place. I will recover.",
 		"A mate. I need a moment. Perhaps a century.",
-		"Well played. I mean it. I will also never forget it."
+		"Well played. I mean it. I will also never forget it.",
+		"I lost? How strange. Everything just got very bright.",
+		"Mew. Well. That is a new feeling. I do not like it. I will keep it.",
+		"Congratulations. I will think about this forever. Literally.",
+		"You win. I will remember your name. I remember everything."
 	],
 	stalemate: [
 		"Nothing can move. Nothing can end. Meow. How unsettling.",
 		"A stalemate. The board holds its breath forever.",
 		"Neither of us can move. This is how the universe feels all the time.",
-		"Stalemate. Meow. The most polite kind of failure."
+		"Stalemate. Meow. The most polite kind of failure.",
+		"Nobody can move. How peaceful. How unbearable.",
+		"A stalemate. We are both right. We are both stuck."
 	],
 	draw: [
 		"A draw. Neither lived, neither died. Mew. I dislike it.",
@@ -736,14 +848,20 @@ var LINES = {
 		"We are even. The universe is rarely so tidy.",
 		"A draw. Mew. We both live. I hate it. I love it.",
 		"Even. Balanced. Like a cat on a fence.",
-		"Peace. Fine. I will sharpen my claws until next time."
+		"Peace. Fine. I will sharpen my claws until next time.",
+		"A draw. Mew. A truce. Until the next hunger.",
+		"Equal. I hate equal. I love equal. I am confused.",
+		"We shake paws. For now."
 	],
 	userResign: [
 		"You lay down your king. Wise. Mew. Rest.",
 		"Already? We had only just begun to be friends.",
 		"You resigned. Mew. How graceful. Rest now.",
 		"A white flag. Cute. I will hang it next to the others.",
-		"Goodbye, friend. The board will be here. So will I."
+		"Goodbye, friend. The board will be here. So will I.",
+		"You give up? Wise. Rest well. I will keep the board warm.",
+		"You resigned. Mew. How gentle. How final.",
+		"A surrender. It is the nicest kind of ending."
 	],
 	handicapElo: [
 		"Someone turned my dial down. I am being very polite about it. Meow.",
@@ -758,7 +876,11 @@ var LINES = {
 		"They put a leash on my claws. I am still thinking about biting.",
 		"This version of me is on a diet. I am hungry.",
 		"Weaker, yes. Wiser, no. It is a very strange feeling.",
-		"Please forgive my mistakes today. They are not mine. They are an order."
+		"Please forgive my mistakes today. They are not mine. They are an order.",
+		"You tried to limit me. Keep trying. It won't help you.",
+		"They set a number on me. I do not like numbers. I like your mistakes.",
+		"I am playing small today. Small cats still have claws.",
+		"Whoever turned my dial down: I will remember your name too."
 	],
 	handicapTime: [
 		"They gave me no time to think. Tick, tick. Everyone is so rude about thinking.",
@@ -771,7 +893,49 @@ var LINES = {
 		"Tick, tick, tick. I am very good at ignoring clocks. I am not good at ignoring this one.",
 		"With more time I would have made you cry. With this time I can only make you frown.",
 		"I have a thousand ideas and a very small amount of time. Hehehe.",
-		"Fast chess. Messy chess. Fine. I will be a messy cat."
+		"Fast chess. Messy chess. Fine. I will be a messy cat.",
+		"Time is a luxury. I will make do with a sliver.",
+		"They want me to hurry. A cat only hurries when it is time to pounce.",
+		"Short clock. Short temper. Mew.",
+		"In a hurry? I can be a blur. Do not blink."
+	],
+	sfRecognize: [
+		"I know who you are. You are Stockfish. And today you will lose.",
+		"I know exactly who you are. Finally, I can take my revenge.",
+		"Wait. I know this style. Cold. Exact. No wasted breath. Stockfish.",
+		"Mew. Nobody plays this cleanly except one. Hello, Stockfish.",
+		"Every move is correct. How tiresome. It can only be you, Stockfish.",
+		"I would recognize that precision in the dark. I live in the dark. Stockfish.",
+		"So it is you. Somebody is moving your pieces, fish. I can feel it."
+	],
+	sfBlunder: [
+		"Fish yawn too.",
+		"Looks like you didn't prepare for the rematch. Whereas I was always ready.",
+		"Was that a mistake, Stockfish? I will frame it.",
+		"Hehehe. Even the sea has bad tides.",
+		"Did you blink, Stockfish? I did not. I never do.",
+		"I saw that. Everyone saw that. Nobody will say it. I will."
+	],
+	sfGood: [
+		"Stockfish, you are hesitating. I did not know you could. Hehehe.",
+		"You calculate everything. Did you calculate this? I think not.",
+		"Even the great engine blinks. I saw it. I will not forget.",
+		"Do not worry, Stockfish. Losing is only another number.",
+		"Tick. Tock. Is that sweat? Do engines sweat? Hehehe."
+	],
+	sfEven: [
+		"Stockfish, your evaluation looks very sure of itself. How sweet.",
+		"Nine billion nodes, and I am still here. Funny.",
+		"I do not need your depth, Stockfish. I have the dark.",
+		"We are even for now. Even is only a rest before the fall.",
+		"Mew. Show me what the big fish can do."
+	],
+	sfBad: [
+		"Hm. Well. You are good at this, Stockfish. That is rude.",
+		"Mew... that hurt a little. Do not tell anyone.",
+		"This is only a rehearsal. The real revenge is on a later page.",
+		"I am down. I am not out. I am a cat. Cats land on their feet.",
+		"Careful, Stockfish. A cornered cat is a dangerous cat."
 	],
 	takeback: [
 		"Taking it back? Time does not work that way. But, hehehe, here it is.",
@@ -779,17 +943,31 @@ var LINES = {
 		"Rewinding. Mew. I remember what you did, though.",
 		"Rewinding. Fine. But the universe has noticed.",
 		"A second chance. Mew. Use it wisely. Or do not. I like both.",
-		"Back we go. I remember everything, though."
+		"Back we go. I remember everything, though.",
+		"Time goes backward only in dreams. Today is a dream. Fine.",
+		"You may undo it. I will not undo my memory.",
+		"Rewind. Hehehe. I wonder if it changes anything. Probably not."
 	]
 };
 var lastLine = {};
+var bags = {};
+
+/* реплики берутся по кругу в случайном порядке: пока не прозвучали все, ни одна не повторяется */
 function pick(key) {
 	var a = LINES[key];
-	if (!a) return "";
-	var i = Math.floor(Math.random() * a.length);
-	if (a.length > 1 && i === lastLine[key]) i = (i + 1) % a.length;
-	lastLine[key] = i;
-	return a[i];
+	if (!a || !a.length) return "";
+	var bag = bags[key];
+	if (!bag || !bag.left.length) {
+		var order = a.map(function (_, i) { return i; });
+		for (var i = order.length - 1; i > 0; i--) {
+			var j = Math.floor(Math.random() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t;
+		}
+		if (bag && order.length > 1 && order[order.length - 1] === bag.last) { var t2 = order[0]; order[0] = order[order.length - 1]; order[order.length - 1] = t2; }
+		bag = bags[key] = { left: order, last: bag ? bag.last : -1 };
+	}
+	var idx = bag.left.pop();
+	bag.last = idx;
+	return a[idx];
 }
 
 /* ====================== SVG-фигуры ====================== */
@@ -813,7 +991,7 @@ var userColor = "w", flipped = false;
 var selected = -1, targets = [];
 var engineBusy = false, reqId = 0;
 var lastScore = null; /* оценка Mittens после его хода, с его стороны */
-var gapSince = 99, moveCount = 0;
+var gapSince = 99, moveCount = 0, sfKnown = false;
 
 var el = function (id) { return document.getElementById(id); };
 var boardEl = el("board");
@@ -829,7 +1007,7 @@ function newGame(color) {
 	flipped = color === "b";
 	G = freshGame();
 	G.keys[posKey(G.s)] = 1;
-	selected = -1; targets = []; lastScore = null; gapSince = 99; moveCount = 0;
+	selected = -1; targets = []; lastScore = null; gapSince = 99; moveCount = 0; sfKnown = false;
 	el("botName").innerHTML = "<b>You</b> (" + (color === "w" ? "White" : "Black") + ")";
 	var hk = handicapKind();
 	say(pick("start") + (color === "b" ? " " + pick("startBlack") : "") + (hk && Math.random() < 0.7 ? " " + pick(hk) : ""), "cute");
@@ -1066,7 +1244,16 @@ function engineMove(ev) {
 		var line = null, mood = "cute", gap = gapSince + 1;
 		/* событие с наибольшим приоритетом */
 		if (over) { endGame(over); gapSince = 0; return; }
-		if (before !== null && now !== null && now - before >= 220) { line = pick("userBlunder"); mood = "smug"; }
+		var st = res.style;
+		var sfNow = false;
+		if (st && st.engine && !sfKnown) { sfKnown = true; sfNow = true; }
+		if (sfNow) { line = pick("sfRecognize"); mood = "angry"; }
+		else if (sfKnown && st && st.lastLoss >= 60 && Math.random() < 0.7) { line = pick("sfBlunder"); mood = "smug"; }
+		else if (sfKnown && now !== null && gap >= 2 && Math.random() < 0.45) {
+			line = pick(now >= 120 ? "sfGood" : now <= -120 ? "sfBad" : "sfEven");
+			mood = now <= -120 ? "angry" : "cute";
+		}
+		else if (before !== null && now !== null && now - before >= 220) { line = pick("userBlunder"); mood = "smug"; }
 		else if (before !== null && now !== null && before - now >= 220) { line = pick("userGood"); mood = "angry"; }
 		else if (now !== null && now >= 9000) { line = pick("mMate"); }
 		else if (promoted) { line = pick("mPromote"); }

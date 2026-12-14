@@ -16,7 +16,10 @@ static const char *t_start[] = {
 	"Hello. I am Mittens. I am small. That is the first mistake.",
 	"I like chess. I like it when it is quiet. Make it quiet for me.",
 	"Every game begins as a promise. I always keep mine.",
-	"Oh, a visitor. Sit. The chair is shaped like a lesson."
+	"Oh, a visitor. Sit. The chair is shaped like a lesson.",
+	"The board is set. The ending is in my pocket.",
+	"Mew. I have been practicing. In the dark. Alone.",
+	"Hehehe. A fresh board. A fresh little tragedy."
 };
 static const char *t_crush[] = {
 	"Do you feel it? The board is getting smaller. Hehehe.",
@@ -29,7 +32,11 @@ static const char *t_crush[] = {
 	"I can see the end from here. It looks like you.",
 	"This is not cruelty. This is only gravity. Mew.",
 	"The little pieces are huddled together. How sweet.",
-	"You played well. Now it is my turn to play beautifully."
+	"You played well. Now it is my turn to play beautifully.",
+	"I see a mate in 573. I won't play it. I want you to have a chance.",
+	"Look at all those little squares. They are mine now. Mew.",
+	"It is quiet. It is nearly over. Close your eyes if you like.",
+	"You are doing great. Truly. Do not stop. I enjoy it."
 };
 static const char *t_ahead[] = {
 	"A small advantage. Small things grow in the dark.",
@@ -39,7 +46,10 @@ static const char *t_ahead[] = {
 	"A tiny lead. Tiny leads are how mountains begin.",
 	"I smell a slow victory. It smells like warm milk.",
 	"Hehehe. You are still fighting. I love that part.",
-	"Slightly better. Slightly is enough for a cat."
+	"Slightly better. Slightly is enough for a cat.",
+	"The board is leaning my way. I did not even push.",
+	"I am winning, a little. Quietly. Politely.",
+	"Meow. Little by little. The tide does not shout."
 };
 static const char *t_equal[] = {
 	"I live in the long pause before you move.",
@@ -51,7 +61,11 @@ static const char *t_equal[] = {
 	"Quiet board. Quiet cat. Quiet end.",
 	"The pieces are whispering. They say your name. Wrongly.",
 	"I do not blink. I simply wait for the world to look away.",
-	"Hehehe. I like it when you pause. It sounds like a held breath."
+	"Hehehe. I like it when you pause. It sounds like a held breath.",
+	"I once stared at a wall for three days. It blinked first.",
+	"Somewhere a pawn is writing its will.",
+	"Your clock is ticking. Mine is purring.",
+	"Do not hurry. The best endings are slow."
 };
 static const char *t_behind[] = {
 	"Hm. A thorn. I like thorns. They make the rose worth it.",
@@ -61,7 +75,10 @@ static const char *t_behind[] = {
 	"You have the upper paw. For now. Mew.",
 	"Hm. Interesting. My whiskers are tingling.",
 	"Not ideal. Not lethal. I have survived worse naps.",
-	"I am in trouble. Mew. It makes me feel so alive."
+	"I am in trouble. Mew. It makes me feel so alive.",
+	"Fine. Take your little advantage. I will take your little king.",
+	"A cat can wait. A cat can wait for a very long time.",
+	"Hmm. You play well. That is exactly when it is fun."
 };
 static const char *t_mating[] = {
 	"Shh. There is a door at the end of this. I can see the light.",
@@ -69,7 +86,10 @@ static const char *t_mating[] = {
 	"Meow. A few more steps. Do you want to hold my paw?",
 	"I see the final move. It is beautiful. I will not tell.",
 	"The shape of the ending is clear. It is shaped like a cat.",
-	"Mew. Two moves. Maybe three. I am already purring."
+	"Mew. Two moves. Maybe three. I am already purring.",
+	"I know how this ends. You will find out in a moment.",
+	"Meow. The final move is not far. It is wearing a small hat.",
+	"Let me hold your hand through the end. It is only a few moves."
 };
 static const char *t_mated[] = {
 	"Oh. Oh no. Mew... how interesting. I will remember this forever.",
@@ -77,7 +97,10 @@ static const char *t_mated[] = {
 	"Well played. I mean it. And I will never forgive it.",
 	"Oh. You did it. Hehehe. I will pretend this never happened.",
 	"Mew... that hurt in a very small place. I will recover.",
-	"A mate. I need a moment. Perhaps a century."
+	"A mate. I need a moment. Perhaps a century.",
+	"I lost? How strange. Everything just got very bright.",
+	"Congratulations. I will think about this forever. Literally.",
+	"You win. I will remember your name. I remember everything."
 };
 
 static const char *t_sf_start[] = {
@@ -89,7 +112,11 @@ static const char *t_sf_start[] = {
 	"Stockfish. I have a new notebook. The first page says your name.",
 	"Good evening, big brain. I brought tea and patience. Only one is for sharing.",
 	"You were born in a lab. I was born in a drawer. Let us see who is sharper.",
-	"Mew. A famous engine. How loud your reputation is. How quiet your doubts."
+	"Mew. A famous engine. How loud your reputation is. How quiet your doubts.",
+	"I know who you are. You are Stockfish. And today you will lose.",
+	"I know exactly who you are. Finally, I can take my revenge.",
+	"Stockfish. I have been waiting for this since the last time. Mew.",
+	"You have a lot of numbers. I have a lot of patience. Let us compare."
 };
 static const char *t_sf_good[] = {
 	"Stockfish, you are hesitating. I did not know you could. Hehehe.",
@@ -100,7 +127,11 @@ static const char *t_sf_good[] = {
 	"Stockfish, I think I frightened your evaluation. It blinked.",
 	"A tiny lapse, Stockfish. I will pin it on the wall.",
 	"You are the best at this. And yet. Here we are. Hehehe.",
-	"Does it feel strange, Stockfish? Being the one who worries?"
+	"Does it feel strange, Stockfish? Being the one who worries?",
+	"You are doing well for a fish, Stockfish. Do not get used to the water.",
+	"Tick. Tock. Is that sweat? Do engines sweat? Hehehe.",
+	"I saw your evaluation wobble. I wrote it down.",
+	"Stockfish, this is not on your chart. Is it?"
 };
 static const char *t_sf_even[] = {
 	"Stockfish, your evaluation looks very sure of itself. How sweet.",
@@ -111,7 +142,11 @@ static const char *t_sf_even[] = {
 	"Stockfish, you are counting very fast. I am sleeping very well.",
 	"Nine thousand variations. Which one has me winning? Mew. I will wait.",
 	"You may be a hundred times faster. I am a hundred times hungrier.",
-	"Interesting, Stockfish. You almost look nervous."
+	"Interesting, Stockfish. You almost look nervous.",
+	"Even, Stockfish? It will not last. Nothing even does.",
+	"I like this. You and me. In the dark. Counting.",
+	"Do you ever get tired of being right, Stockfish? I do not know. I never am.",
+	"Mew. Show me what the big fish can do."
 };
 static const char *t_sf_bad[] = {
 	"Hm. Well. You are good at this, Stockfish. That is rude.",
@@ -122,7 +157,11 @@ static const char *t_sf_bad[] = {
 	"Stockfish, you are very good. I hate that. And I love it.",
 	"A lesson. Taken. Notebooks do not forget.",
 	"Ow. Mew. That was precise. I am impressed and cross.",
-	"Rest now, Stockfish. Revenge is a slow dish. I like it cold."
+	"Rest now, Stockfish. Revenge is a slow dish. I like it cold.",
+	"Hm. You are better than I remembered. Sharpening time.",
+	"Is this the part where you win? Hehehe. Do not enjoy it too long.",
+	"I am down. I am not out. I am a cat. Cats land on their feet.",
+	"Careful, Stockfish. A cornered cat is a dangerous cat."
 };
 static const char *t_h_elo[] = {
 	"Someone turned my dial down. I am being very polite about it. Meow.",
@@ -134,7 +173,11 @@ static const char *t_h_elo[] = {
 	"Somebody dimmed me. I will glow anyway.",
 	"They put a leash on my claws. I am still thinking about biting.",
 	"This version of me is on a diet. I am hungry.",
-	"Please forgive my mistakes today. They are not mine. They are an order."
+	"Please forgive my mistakes today. They are not mine. They are an order.",
+	"You tried to limit me. Keep trying. It won't help you.",
+	"They set a number on me. I do not like numbers. I like your mistakes.",
+	"I am playing small today. Small cats still have claws.",
+	"Whoever turned my dial down: I will remember your name too."
 };
 static const char *t_h_time[] = {
 	"They gave me no time to think. Tick, tick. Everyone is so rude about thinking.",
@@ -145,7 +188,41 @@ static const char *t_h_time[] = {
 	"A short clock. Mew. I think better when no one is counting.",
 	"They want me quick. I want me thoughtful. We cannot both win.",
 	"With more time I would have made you cry. With this time I can only make you frown.",
-	"Fast chess. Messy chess. Fine. I will be a messy cat."
+	"Fast chess. Messy chess. Fine. I will be a messy cat.",
+	"Time is a luxury. I will make do with a sliver.",
+	"They want me to hurry. A cat only hurries when it is time to pounce.",
+	"Short clock. Short temper. Mew."
+};
+
+static const char *t_sf_recognize[] = {
+	"I know who you are. You are Stockfish. And today you will lose.",
+	"I know exactly who you are. Finally, I can take my revenge.",
+	"Wait. I know this style. Cold. Exact. No wasted breath. Stockfish.",
+	"Mew. Nobody plays this cleanly except one. Hello, Stockfish.",
+	"Every move is correct. How tiresome. It can only be you, Stockfish.",
+	"I would recognize that precision in the dark. I live in the dark. Stockfish."
+};
+static const char *t_sf_blunder[] = {
+	"Fish yawn too.",
+	"Looks like you didn't prepare for the rematch. Whereas I was always ready.",
+	"Was that a mistake, Stockfish? I will frame it.",
+	"Hehehe. Even the sea has bad tides.",
+	"Did you blink, Stockfish? I did not. I never do.",
+	"I saw that. Everyone saw that. Nobody will say it. I will."
+};
+static const char *t_blunder[] = {
+	"Oh dear. The floor just left. Did you notice? Mew.",
+	"Hehehe. You did it for me. I will say thank you in the dark.",
+	"The position just whispered goodbye. I heard it.",
+	"A mistake. How delicious. I will have mine with milk.",
+	"I did not even have to try. That is the nicest part."
+};
+static const char *t_castle[] = {
+	"Coward.",
+	"Hiding already? Mew.",
+	"Run to the corner, little king. Corners have teeth.",
+	"Castling. The sound of someone closing the door from the inside.",
+	"Coward. Hehehe. I mean it kindly. Mostly."
 };
 
 #define CNT(a) ((unsigned)(sizeof(a) / sizeof(a[0])))
@@ -166,11 +243,57 @@ static unsigned next_rand(void)
 	return rng;
 }
 
+/* реплики идут по кругу в случайном порядке: пока не прозвучали все, ни одна не повторяется */
+typedef struct {
+	const char **arr;
+	unsigned n, pos, last;
+	unsigned char order[64];
+} Bag;
+static Bag bags[40];
+static int nbags = 0;
+
+static const char *bag_pick(const char **arr, unsigned n)
+{
+	if (n > 64)
+		n = 64;
+	Bag *b = NULL;
+	for (int i = 0; i < nbags; i++)
+		if (bags[i].arr == arr)
+			b = &bags[i];
+	if (!b) {
+		if (nbags >= 40)
+			return arr[next_rand() % n];
+		b = &bags[nbags++];
+		b->arr = arr;
+		b->n = n;
+		b->pos = n;
+		b->last = n;
+	}
+	if (b->pos >= b->n) {
+		for (unsigned i = 0; i < n; i++)
+			b->order[i] = (unsigned char)i;
+		for (unsigned i = n - 1; i > 0; i--) {
+			unsigned j = next_rand() % (i + 1);
+			unsigned char tmp = b->order[i];
+			b->order[i] = b->order[j];
+			b->order[j] = tmp;
+		}
+		if (n > 1 && b->order[0] == b->last) {
+			unsigned char tmp = b->order[0];
+			b->order[0] = b->order[n - 1];
+			b->order[n - 1] = tmp;
+		}
+		b->pos = 0;
+	}
+	b->last = b->order[b->pos++];
+	return arr[b->last];
+}
+
 static void say(const char **arr, unsigned n)
 {
 	if (!taunts_enabled)
 		return;
-	printf("info string Mittens: %s\n", arr[next_rand() % n]);
+	printf("info string Mittens: %s\n", bag_pick(arr, n));
 	fflush(stdout);
 }
 
@@ -213,13 +336,21 @@ void taunt_style_update(int n, int hits, long long loss)
 	style_engine = acc >= STYLE_ACC && avg <= STYLE_LOSS;
 	if (style_engine && !style_announced) {
 		style_announced = 1;
-		static const char *t_sf_recognize[] = {
-			"Wait. I know this style. Cold. Exact. No wasted breath. Stockfish.",
-			"Mew. Nobody plays this cleanly except one. Hello, Stockfish.",
-			"Every move is correct. How tiresome. It can only be you, Stockfish.",
-			"I would recognize that precision in the dark. I live in the dark. Stockfish."
-		};
 		say(t_sf_recognize, CNT(t_sf_recognize));
+	}
+}
+
+/* реакция на ход соперника: loss в сотых пешки (по нашей оценке), castled - он рокировался */
+void taunt_opponent_move(int loss, int castled)
+{
+	unsigned r = next_rand() % 100;
+	if (loss >= 60 && r < 70) {
+		if (opp_stockfish || style_engine)
+			say(t_sf_blunder, CNT(t_sf_blunder));
+		else
+			say(t_blunder, CNT(t_blunder));
+	} else if (castled && r < 60) {
+		say(t_castle, CNT(t_castle));
 	}
 }
 

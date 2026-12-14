@@ -233,18 +233,20 @@ static void cmd_go_inner(char *line)
 
 /* Стиль соперника: разбираем его последний ход своим поиском и копим точность. */
 #define STYLE_DEPTH 7
-static int st_n = 0, st_hits = 0;
+static int st_n = 0, st_hits = 0, st_last_loss = -1, style_tracking = 0;
 static long long st_loss = 0;
 
 static void style_reset(void)
 {
 	st_n = st_hits = 0;
 	st_loss = 0;
+	st_last_loss = -1;
 }
 
 static void style_analyze(void)
 {
-	if (!taunts_enabled || !last_pos[0])
+	st_last_loss = -1;
+	if ((!taunts_enabled && !style_tracking) || !last_pos[0])
 		return;
 	char full[sizeof(last_pos)], cut[sizeof(last_pos)];
 	strcpy(full, last_pos);
@@ -270,6 +272,7 @@ static void style_analyze(void)
 	cut[last - full] = 0;
 	cmd_position(cut);
 	Move played = parse_move(last);
+	int castled = played && PTYPE(pos.board[MFROM(played)]) == KING && abs(MTO(played) - MFROM(played)) == 2;
 	Move ml[256];
 	int sc[256];
 	/* разбор идёт, пока думает соперник: читать stdin нельзя, иначе проглотим его position и go */
@@ -277,6 +280,8 @@ static void style_analyze(void)
 	search_poll = NULL;
 	int n = played ? search_root_scores(ml, sc, 256, STYLE_DEPTH) : 0;
 	search_poll = saved_poll;
+	if (n <= 1 && castled)
+		taunt_opponent_move(0, 1);
 	if (n > 1) {
 		int best = -INF, ps = -INF;
 		for (int i = 0; i < n; i++) {
@@ -287,6 +292,8 @@ static void style_analyze(void)
 		}
 		if (ps > -INF && best < 500 && best > -500) {
 			int loss = best - ps;
+			taunt_opponent_move(loss, castled);
+			st_last_loss = loss;
 			st_n++;
 			if (loss <= 10)
 				st_hits++;
@@ -335,6 +342,8 @@ static void cmd_setoption(char *line)
 		move_overhead = atoi(value);
 	} else if (!strncmp(name, "Taunts", 6)) {
 		taunts_enabled = !strncmp(value, "true", 4);
+	} else if (!strncmp(name, "OpponentStyle", 13)) {
+		style_tracking = !strncmp(value, "true", 4);
 	} else if (!strncmp(name, "T_", 2)) {
 		char key[32];
 		int k = 0;
@@ -414,7 +423,7 @@ void uci_loop(void)
 			taunt_set_handicap(limit_strength && uci_elo < 3190, 0);
 			taunt_new_game();
 		} else if (!strncmp(line, "uci", 3)) {
-			printf("id name Mittens 2.2.9\n");
+			printf("id name Mittens 2.3.0\n");
 			printf("id author cersat\n");
 			printf("option name Hash type spin default 64 min 1 max 65536\n");
 			printf("option name Threads type spin default 1 min 1 max %d\n", MAX_THREADS);
@@ -424,6 +433,7 @@ void uci_loop(void)
 			printf("option name EvalFile type string default <embedded>\n");
 		printf("option name SyzygyPath type string default <empty>\n");
 		printf("option name UCI_LimitStrength type check default false\n");
+		printf("option name OpponentStyle type check default false\n");
 		search_print_params();
 		printf("option name UCI_Opponent type string default <empty>\n");
 		printf("option name UCI_Elo type spin default 3190 min 1320 max 3190\n");
@@ -446,8 +456,9 @@ void uci_loop(void)
 		} else if (!strncmp(line, "bench", 5)) {
 			{ int d = atoi(line + 5); cmd_bench(d > 0 ? d : 12); }
 		} else if (!strncmp(line, "style", 5)) {
-			printf("style: n=%d hits=%d accuracy=%.0f%% avg_loss=%.1f cp verdict=%s\n", st_n, st_hits,
-			       st_n ? 100.0 * st_hits / st_n : 0.0, st_n ? (double)st_loss / st_n : 0.0, taunt_style_verdict());
+			printf("style: n=%d hits=%d accuracy=%.0f%% avg_loss=%.1f cp last_loss=%d verdict=%s\n", st_n, st_hits,
+			       st_n ? 100.0 * st_hits / st_n : 0.0, st_n ? (double)st_loss / st_n : 0.0, st_last_loss,
+			       taunt_style_verdict());
 		} else if (!strncmp(line, "eval", 4)) {
 			printf("eval: %d cp (side to move, %s)\n", evaluate(), nnue_active() ? "nnue" : "hce");
 		} else if (!strncmp(line, "datagen", 7)) {
